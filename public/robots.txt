@@ -1,0 +1,4 @@
+# Evidence locker: crawlers stay out.
+User-agent: *
+Allow: /
+Disallow: /locker/exhibit-472.txt

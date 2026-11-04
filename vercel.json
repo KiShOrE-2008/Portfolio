@@ -1,0 +1,8 @@
+{
+  "cleanUrls": true,
+  "functions": {
+    "api/request-resume.js": {
+      "includeFiles": "public/Kishore_KV_Resume.pdf"
+    }
+  }
+}
