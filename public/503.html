@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#f1eee6">
+<title>503 Temporarily offline | Kishore K V</title>
+<link rel="icon" href="/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@700&family=IBM+Plex+Sans:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root { --paper: #f1eee6; --ink: #15140f; --ink-2: #5a574e; --rule: #cfc9ba; --accent: #d9431a; }
+* { box-sizing: border-box; }
+body {
+  min-height: 100svh;
+  margin: 0;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: 24px;
+  padding: 24px clamp(16px, 5vw, 64px);
+  background: var(--paper);
+  color: var(--ink);
+  font: 17px/1.55 "IBM Plex Sans", system-ui, sans-serif;
+}
+.mono { font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 12px; letter-spacing: .02em; text-transform: uppercase; }
+header, footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 24px; color: var(--ink-2); }
+header b { color: var(--accent); font-weight: 500; }
+main { align-self: center; min-width: 0; }
+h1 {
+  margin: 0;
+  font: 700 clamp(120px, 30vw, 380px)/.82 "IBM Plex Sans Condensed", "Arial Narrow", Impact, sans-serif;
+  letter-spacing: -.035em;
+}
+h1 span { color: var(--accent); }
+.line { position: relative; height: 2px; margin: 28px 0; background: var(--rule); overflow: hidden; }
+.line i { position: absolute; inset: 0 auto 0 0; width: 24%; background: var(--accent); animation: run 2.4s cubic-bezier(.6,0,.4,1) infinite; }
+@keyframes run { from { transform: translateX(-100%); } to { transform: translateX(420%); } }
+h2 { margin: 0; font: 700 clamp(30px, 5vw, 56px)/1.05 "IBM Plex Sans Condensed", "Arial Narrow", sans-serif; letter-spacing: -.02em; }
+p { max-width: 46ch; margin: 10px 0 0; color: var(--ink-2); font-size: 19px; }
+pre { margin: 18px 0 0; color: var(--ink-2); font: 13px/1.6 "IBM Plex Mono", ui-monospace, monospace; white-space: pre-wrap; }
+nav { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
+a.btn { padding: 12px 20px; border: 1px solid var(--ink); border-radius: 99px; color: var(--ink); font-weight: 500; text-decoration: none; transition: background .2s, color .2s, border-color .2s; }
+a.btn.solid { background: var(--accent); border-color: var(--accent); color: #fff; }
+a.btn:hover { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+footer a { color: inherit; }
+@media (prefers-reduced-motion: reduce) { .line i { animation: none; width: 100%; } }
+</style>
+</head>
+<body>
+<header class="mono"><span>Kishore K V</span><b>Error 503</b></header>
+<main>
+  <h1>50<span>3</span></h1>
+  <div class="line" aria-hidden="true"><i></i></div>
+  <h2>Temporarily offline</h2>
+  <p>The site can’t answer right now. Please try again in a few minutes.</p>
+  <pre aria-hidden="true">$ ping kishore-kv-portfolio.vercel.app
+  request timed out</pre>
+  <nav>
+    <a class="btn solid" href="/">Try again</a>
+    <a class="btn" href="mailto:kv.kishorevijay@gmail.com">Email me</a>
+  </nav>
+</main>
+<footer class="mono"><span>Chennai, India</span><a href="https://github.com/KiShOrE-2008">GitHub</a></footer>
+</body>
+</html>

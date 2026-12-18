@@ -1292,6 +1292,14 @@ body::after {
   opacity: 0;
 }
 
+/* ---------- Crash screen ---------- */
+
+.crash { display: grid; align-content: center; gap: 14px; min-height: 100svh; padding: 24px var(--gutter); }
+.crash .mono { color: var(--accent); }
+.crash h1 { font-family: var(--display); font-weight: 700; font-size: clamp(44px, 9vw, 120px); line-height: 1; letter-spacing: -0.02em; }
+.crash p { max-width: 46ch; color: var(--ink-2); font-size: 19px; }
+.crash nav { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 12px; }
+
 /* ---------- Scroll bar ---------- */
 
 ::-webkit-scrollbar { width: 10px; height: 10px; }

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <rect width="64" height="64" rx="14" fill="#15140F"/>
+  <clipPath id="cap"><rect x="0" y="15" width="64" height="34"/></clipPath>
+  <g clip-path="url(#cap)" fill="none" stroke-width="5.6">
+    <path d="M12.5 10V54M30 10L13.5 33M19.5 26L31 54" stroke="#F1EEE6"/>
+    <path d="M33 8L43 52L53 8" stroke="#D9431A" stroke-linejoin="miter" stroke-miterlimit="10"/>
+  </g>
+</svg>

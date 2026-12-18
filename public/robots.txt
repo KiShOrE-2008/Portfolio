@@ -2,3 +2,5 @@
 User-agent: *
 Allow: /
 Disallow: /locker/exhibit-472.txt
+
+Sitemap: https://kishore-kv-portfolio.vercel.app/sitemap.xml
