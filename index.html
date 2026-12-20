@@ -17,6 +17,17 @@
     <meta property="og:image:alt" content="Kishore K V: I build software, watch networks and secure both." />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="theme-color" content="#f1eee6" />
+    <script>
+      // Apply the saved theme before first paint, so the page never flashes the wrong one.
+      // Visitors who have not picked one get the light theme.
+      (function () {
+        var t = null;
+        try { t = localStorage.getItem('theme'); } catch (e) {}
+        if (t !== 'light' && t !== 'dark') t = 'light';
+        document.documentElement.dataset.theme = t;
+        if (t === 'dark') document.querySelector('meta[name="theme-color"]').setAttribute('content', '#121110');
+      })();
+    </script>
     <link rel="canonical" href="https://kishore-kv-portfolio.vercel.app/" />
     <link rel="icon" href="/favicon.ico" sizes="48x48" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />

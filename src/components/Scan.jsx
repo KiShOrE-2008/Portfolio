@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { useGSAP } from '@gsap/react';
 import { MOTION_OK } from '../motion.js';
+import { THEME_CHANGE, currentTheme } from '../theme.js';
 
 const PHOTO = '/img/kishore.webp';
 const PHOTO_W = 413;
@@ -10,12 +11,37 @@ const PHOTO_H = 531;
 // Canvas is bigger than the figure so scattered points have room to fly outside it.
 const OVERSCAN = 1.5;
 
+// Face landmarks in photo pixels (413 × 531), traced from the photo. Used by the Face-ID overlay.
+const FACE = {
+  box: [112, 86, 308, 312],
+  points: {
+    forehead: [205, 120],
+    browL: [162, 160],
+    browR: [250, 159],
+    eyeL: [172, 176],
+    eyeR: [246, 175],
+    bridge: [209, 174],
+    nose: [210, 216],
+    jawL: [134, 234],
+    jawR: [285, 232],
+    mouthL: [180, 245],
+    mouthR: [241, 244],
+    chin: [210, 292],
+  },
+  mesh: [
+    ['forehead', 'browL'], ['forehead', 'browR'], ['browL', 'eyeL'], ['browR', 'eyeR'],
+    ['eyeL', 'bridge'], ['bridge', 'eyeR'], ['bridge', 'nose'], ['eyeL', 'nose'], ['eyeR', 'nose'],
+    ['eyeL', 'jawL'], ['eyeR', 'jawR'], ['nose', 'mouthL'], ['nose', 'mouthR'], ['mouthL', 'mouthR'],
+    ['jawL', 'mouthL'], ['jawR', 'mouthR'], ['mouthL', 'chin'], ['mouthR', 'chin'], ['jawL', 'chin'], ['jawR', 'chin'],
+  ],
+};
+
 const VERT = `
 attribute vec3 a_pos;
 attribute float a_ink;
 attribute vec4 a_seed;
 uniform vec2 u_scale;
-uniform float u_scatter, u_time, u_size, u_scan;
+uniform float u_scatter, u_time, u_size, u_scan, u_dark;
 varying float v_scan, v_alpha;
 void main() {
   float d = clamp(u_scatter * 1.6 - a_seed.w * 0.6, 0.0, 1.0);
@@ -25,7 +51,9 @@ void main() {
 
   float w = 1.0 / (1.0 - p.z * 0.55);
   gl_Position = vec4(p.x * w * u_scale.x, p.y * w * u_scale.y, 0.0, 1.0);
-  gl_PointSize = max(1.0, u_size * (0.3 + a_ink * 1.05) * w);
+  // On a dark page, bright areas get the big dots so the portrait still reads as a positive.
+  float weight = mix(a_ink, 1.0 - a_ink * 0.9, u_dark);
+  gl_PointSize = max(1.0, u_size * (0.3 + weight * 1.05) * w);
 
   float s = a_pos.y - u_scan;
   v_scan = exp(-s * s / 0.0011);
@@ -36,12 +64,12 @@ void main() {
 const FRAG = `
 precision mediump float;
 varying float v_scan, v_alpha;
+uniform vec3 u_ink, u_accent;
 void main() {
   vec2 c = gl_PointCoord - 0.5;
   if (dot(c, c) > 0.25) discard;
-  vec3 ink = vec3(0.082, 0.078, 0.059);
-  vec3 accent = vec3(0.851, 0.263, 0.102);
-  gl_FragColor = vec4(mix(ink, accent, clamp(v_scan, 0.0, 1.0)) * v_alpha, v_alpha);
+  vec3 dots = mix(u_ink, u_accent, clamp(v_scan, 0.0, 1.0));
+  gl_FragColor = vec4(dots * v_alpha, v_alpha);
 }`;
 
 // Turns the photo into points. Near-white background is dropped and dark pixels become bigger
@@ -71,7 +99,12 @@ function samplePhoto(img, step) {
       seed.push(Math.random() * 2 - 1, Math.random() * 2 - 1, Math.random() * 2 - 1, Math.random());
     }
   }
-  return { pos: new Float32Array(pos), ink: new Float32Array(ink), seed: new Float32Array(seed), count: ink.length };
+  return {
+    pos: new Float32Array(pos),
+    ink: new Float32Array(ink),
+    seed: new Float32Array(seed),
+    count: ink.length,
+  };
 }
 
 function compile(gl, type, source) {
@@ -81,10 +114,45 @@ function compile(gl, type, source) {
   return shader;
 }
 
+// Face-ID overlay: brackets snap round the face, landmarks light up and join into a mesh.
+// Drawn in the photo's own pixel space so it lines up with the points at rest.
+function FaceId({ svgRef }) {
+  const [x1, y1, x2, y2] = FACE.box;
+  const arm = 26;
+  const corners = [
+    `M${x1} ${y1 + arm}V${y1}H${x1 + arm}`,
+    `M${x2 - arm} ${y1}H${x2}V${y1 + arm}`,
+    `M${x2} ${y2 - arm}V${y2}H${x2 - arm}`,
+    `M${x1 + arm} ${y2}H${x1}V${y2 - arm}`,
+  ];
+  return (
+    <svg ref={svgRef} className="faceid" viewBox={`0 0 ${PHOTO_W} ${PHOTO_H}`} aria-hidden="true">
+      <g className="faceid-brackets">
+        {corners.map((d) => <path key={d} d={d} />)}
+      </g>
+      <g className="faceid-mesh">
+        {FACE.mesh.map(([a, b]) => {
+          const [ax, ay] = FACE.points[a];
+          const [bx, by] = FACE.points[b];
+          return <line key={a + b} x1={ax} y1={ay} x2={bx} y2={by} pathLength="1" />;
+        })}
+      </g>
+      <g className="faceid-points">
+        {Object.entries(FACE.points).map(([k, [cx, cy]]) => <circle key={k} cx={cx} cy={cy} r="3" />)}
+      </g>
+      <g className="faceid-tag" transform={`translate(${x1} ${y1 - 10})`}>
+        <rect x="0" y="-13" width="170" height="17" />
+        <text x="6" y="-1">MATCH 98.4% · KISHORE K V</text>
+      </g>
+    </svg>
+  );
+}
+
 export default function Scan() {
   const root = useRef(null);
   const canvas = useRef(null);
   const status = useRef(null);
+  const face = useRef(null);
   const scatter = useRef({ v: window.matchMedia(MOTION_OK).matches ? 1 : 0 });
   const [count, setCount] = useState(0);
   const [failed, setFailed] = useState(false);
@@ -94,14 +162,24 @@ export default function Scan() {
     () => {
       const mm = gsap.matchMedia();
       mm.add(MOTION_OK, () => {
-        gsap
-          .timeline({
-            defaults: { ease: 'none' },
-            scrollTrigger: { trigger: root.current, start: 'top 95%', end: 'bottom top', scrub: 0.5 },
-          })
-          .to(scatter.current, { v: 0, duration: 0.3 })
-          .to(scatter.current, { v: 0, duration: 0.45 })
-          .to(scatter.current, { v: 0.6, duration: 0.25 });
+        // The portrait may be pinned (sticky) beside a long column, so assembling follows the
+        // portrait coming into view, and scattering follows the end of the whole layout leaving.
+        const layout = root.current.closest('.about-grid') || root.current;
+        gsap.fromTo(
+          scatter.current,
+          { v: 1 },
+          { v: 0, ease: 'none', scrollTrigger: { trigger: root.current, start: 'top 95%', end: 'top 45%', scrub: 0.5 } },
+        );
+        gsap.fromTo(
+          scatter.current,
+          { v: 0 },
+          {
+            v: 0.6,
+            ease: 'none',
+            immediateRender: false,
+            scrollTrigger: { trigger: layout, start: 'bottom 75%', end: 'bottom top', scrub: 0.5 },
+          },
+        );
       });
     },
     { scope: root },
@@ -129,8 +207,23 @@ export default function Scan() {
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
 
     const u = Object.fromEntries(
-      ['u_scale', 'u_scatter', 'u_time', 'u_size', 'u_scan'].map((n) => [n, gl.getUniformLocation(program, n)]),
+      ['u_scale', 'u_scatter', 'u_time', 'u_size', 'u_scan', 'u_dark', 'u_ink', 'u_accent']
+        .map((n) => [n, gl.getUniformLocation(program, n)]),
     );
+
+    // Ink and accent follow the theme: dark dots on paper, light dots on the dark page.
+    const setTheme = (theme) => {
+      const dark = theme === 'dark';
+      gl.uniform1f(u.u_dark, dark ? 1 : 0);
+      if (dark) {
+        gl.uniform3f(u.u_ink, 0.922, 0.906, 0.863);
+        gl.uniform3f(u.u_accent, 1.0, 0.42, 0.239);
+      } else {
+        gl.uniform3f(u.u_ink, 0.082, 0.078, 0.059);
+        gl.uniform3f(u.u_accent, 0.851, 0.263, 0.102);
+      }
+    };
+    setTheme(currentTheme());
 
     let raf = 0;
     let visible = false;
@@ -160,6 +253,26 @@ export default function Scan() {
       gl.uniform1f(u.u_size, (figure / PHOTO_H) * spacing * dpr);
     };
 
+    // ---- Face-ID: a repeating scan that only runs while the portrait is locked. ----
+    const svg = face.current;
+    const q = (s) => svg.querySelectorAll(s);
+    const faceTl = gsap.timeline({ paused: true, repeat: -1, repeatDelay: 4 })
+      .set(svg, { autoAlpha: 1 })
+      .fromTo(q('.faceid-brackets path'), { opacity: 0, scale: 1.18, transformOrigin: '50% 50%' }, { opacity: 1, scale: 1, duration: 0.35, ease: 'back.out(2)', stagger: 0.05 })
+      .fromTo(q('.faceid-points circle'), { opacity: 0, scale: 0, transformOrigin: '50% 50%' }, { opacity: 1, scale: 1, duration: 0.25, stagger: 0.04, ease: 'back.out(3)' }, '-=0.1')
+      .fromTo(q('.faceid-mesh line'), { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 0.5, stagger: 0.025, ease: 'power1.out' }, '-=0.35')
+      .fromTo(q('.faceid-tag'), { opacity: 0, x: -6 }, { opacity: 1, x: 0, duration: 0.3 }, '-=0.2')
+      .to({}, { duration: 2.6 })
+      .to(svg, { autoAlpha: 0, duration: 0.5 });
+    gsap.set(svg, { autoAlpha: 0 });
+    let faceOn = false;
+    const setFace = (on) => {
+      if (on === faceOn) return;
+      faceOn = on;
+      if (on) faceTl.restart(true, false);
+      else { faceTl.pause(); gsap.to(svg, { autoAlpha: 0, duration: 0.25 }); }
+    };
+
     let points = 0;
     const draw = (ms) => {
       const t = ms / 1000;
@@ -174,12 +287,15 @@ export default function Scan() {
       gl.drawArrays(gl.POINTS, 0, points);
 
       const locked = Math.round((1 - Math.min(1, scatter.current.v)) * 100);
+      if (!still) setFace(locked === 100);
       const text = locked === 100 ? 'Locked' : `Assembling ${String(locked).padStart(2, '0')}%`;
       if (text !== lastStatus && status.current) {
         lastStatus = text;
         status.current.textContent = text;
       }
     };
+    // Reduced motion: no loop, so redraw once whenever something changes.
+    const settle = () => { if (points) draw(0); };
 
     const loop = (ms) => {
       if (visible) draw(ms);
@@ -203,6 +319,8 @@ export default function Scan() {
       setCount(points);
       if (still) {
         draw(0);
+        // A still portrait shows the finished Face-ID frame instead of the animation.
+        faceTl.progress(0.75).pause();
       } else {
         io.observe(cv);
         raf = requestAnimationFrame(loop);
@@ -210,12 +328,19 @@ export default function Scan() {
     };
     img.src = PHOTO;
 
+    const onTheme = (e) => {
+      setTheme(e.detail);
+      if (still) settle();
+    };
     window.addEventListener('resize', resize);
+    window.addEventListener(THEME_CHANGE, onTheme);
     return () => {
       cancelled = true;
+      window.removeEventListener(THEME_CHANGE, onTheme);
       cancelAnimationFrame(raf);
       io.disconnect();
       window.removeEventListener('resize', resize);
+      faceTl.kill();
       buffers.forEach((b) => gl.deleteBuffer(b));
       gl.deleteProgram(program);
     };
@@ -233,6 +358,7 @@ export default function Scan() {
     <figure className="scan-figure" ref={root}>
       <div className="scan-stage">
         <canvas ref={canvas} role="img" aria-label="Portrait of Kishore K V drawn from points" />
+        <FaceId svgRef={face} />
       </div>
       <figcaption className="mono">
         <span ref={status}>Assembling</span>

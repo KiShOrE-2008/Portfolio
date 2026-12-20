@@ -12,9 +12,7 @@ import Hero from './components/Hero.jsx';
 import Marquee from './components/Marquee.jsx';
 import Readouts from './components/Readouts.jsx';
 import Work from './components/Work.jsx';
-import Defence from './components/Defence.jsx';
 import Fieldwork from './components/Fieldwork.jsx';
-import Radio from './components/Radio.jsx';
 import Skills from './components/Skills.jsx';
 import Notes from './components/Notes.jsx';
 import About from './components/About.jsx';
@@ -86,7 +84,7 @@ export default function App() {
     { scope: root },
   );
 
-  const sections = ['About', 'Work', 'Defence', 'Radio', 'Fieldwork', ...(skills.length ? ['Skills'] : []), 'Notes'];
+  const sections = ['About', 'Work', 'Fieldwork', ...(skills.length ? ['Skills'] : []), 'Notes'];
   const num = (name) => String(sections.indexOf(name) + 1).padStart(2, '0');
 
   return (
@@ -101,8 +99,6 @@ export default function App() {
         <Readouts />
         <About n={num('About')} />
         <Work n={num('Work')} />
-        <Defence n={num('Defence')} />
-        <Radio n={num('Radio')} />
         <Fieldwork n={num('Fieldwork')} />
         {skills.length > 0 && <Skills n={num('Skills')} />}
         <Notes n={num('Notes')} />

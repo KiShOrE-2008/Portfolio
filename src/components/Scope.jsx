@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { channels } from '../data/profile.js';
+import { THEME_CHANGE } from '../theme.js';
 
 // Each channel gets its own waveform, roughly what that kind of work "looks like" on a wire.
 // x is 0–1 across the screen, t is seconds. Return roughly -1..1.
@@ -128,8 +129,15 @@ export default function Scope({ level }) {
     };
     const io = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; });
 
+    // Re-read the palette when the theme switches; a still scope also needs one redraw.
+    const onTheme = () => {
+      readColors();
+      if (still) draw(1200);
+    };
+
     resize();
     window.addEventListener('resize', resize);
+    window.addEventListener(THEME_CHANGE, onTheme);
     if (still) {
       draw(1200);
     } else {
@@ -142,6 +150,7 @@ export default function Scope({ level }) {
       cancelAnimationFrame(raf);
       io.disconnect();
       window.removeEventListener('resize', resize);
+      window.removeEventListener(THEME_CHANGE, onTheme);
       window.removeEventListener('pointermove', onMove);
     };
   }, [level]);

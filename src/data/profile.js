@@ -78,8 +78,3 @@ export const certifications = [
   { what: 'Introduction to Cybersecurity', who: 'Cisco', when: 'Dec 2025' },
   { what: 'Python Essentials 1', who: 'Cisco', when: 'Jul 2025', url: 'https://www.skillrack.com/cert/608000/XYD' },
 ];
-
-// Radio log, newest first. Add an entry each time you build or learn something.
-export const radioLog = [
-  { when: 'Nov 2026', entry: 'Started learning radio technology. Entries begin here.' },
-];

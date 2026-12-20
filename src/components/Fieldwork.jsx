@@ -73,19 +73,22 @@ export default function Fieldwork({ n }) {
         </div>
       </div>
 
-      <div className="strip" ref={strip}>
-        <div className="strip-track" ref={track}>
-          <p className="strip-intro mono">APCSIP-2026<br />Moradabad, June</p>
-          {photos.map((p, i) => (
-            <figure key={p.src} style={{ '--ar': p.w / p.h }}>
-              <div className="frame">
-                <img src={p.src} width={p.w} height={p.h} alt={p.caption} loading="lazy" decoding="async" />
-              </div>
-              <figcaption className="mono">
-                <span>Fig. {i + 1}</span> {p.caption}
-              </figcaption>
-            </figure>
-          ))}
+      {/* The wrapper carries the bleed margins, so the pinned strip keeps its full width. */}
+      <div className="strip-bleed">
+        <div className="strip" ref={strip}>
+          <div className="strip-track" ref={track}>
+            <p className="strip-intro mono">APCSIP-2026<br />Moradabad, June</p>
+            {photos.map((p, i) => (
+              <figure key={p.src} style={{ '--ar': p.w / p.h }}>
+                <div className="frame">
+                  <img src={p.src} width={p.w} height={p.h} alt={p.caption} loading="lazy" decoding="async" />
+                </div>
+                <figcaption className="mono">
+                  <span>Fig. {i + 1}</span> {p.caption}
+                </figcaption>
+              </figure>
+            ))}
+          </div>
         </div>
       </div>
     </section>

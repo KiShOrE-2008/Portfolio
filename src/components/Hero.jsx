@@ -27,7 +27,13 @@ export default function Hero() {
         gsap.to('.hero-name .mask:first-child', { xPercent: -8, ease: 'none', scrollTrigger: st });
         gsap.to('.hero-name .mask:last-child', { xPercent: 8, ease: 'none', scrollTrigger: st });
         gsap.to('.scope-lanes, .scope-chrome', { opacity: 0, ease: 'none', scrollTrigger: { ...st, end: '45% top' } });
-        gsap.to('.hero-foot', { opacity: 0, y: -40, ease: 'none', scrollTrigger: { ...st, end: '55% top' } });
+        // The intro text stays put until it has nearly reached the top bar, so the hero never looks blank.
+        gsap.to('.hero-foot', {
+          opacity: 0,
+          y: -40,
+          ease: 'power1.in',
+          scrollTrigger: { trigger: '.hero-foot', start: 'top 30%', end: 'bottom top', scrub: true },
+        });
 
         const play = () => entrance.play();
         window.addEventListener(INTRO_OPEN, play, { once: true });
