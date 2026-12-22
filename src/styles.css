@@ -664,7 +664,24 @@ main > section,
 .fieldwork { position: relative; z-index: 2; margin-top: 40px; padding-bottom: 96px; overflow-x: clip; }
 .fieldwork-inner { padding-inline: 0; max-width: var(--max); }
 .fieldwork .intern { border-top-color: var(--ink); }
-.strip .frame { overflow: hidden; }
+.strip .frame { position: relative; overflow: hidden; background: var(--paper-2) var(--preview, none) center / cover no-repeat; }
+/* The preview is only a few pixels wide: blur it so it reads as a soft photo, not as blocks. */
+.strip .frame::before {
+  content: '';
+  position: absolute;
+  inset: -12px;
+  background: inherit;
+  filter: blur(14px);
+  transition: opacity 0.5s ease;
+}
+.strip .frame.is-loaded::before { opacity: 0; }
+/* <picture> adds no box of its own, so the photo sizes exactly as before. */
+.strip .frame picture { display: contents; }
+.strip .frame img { position: relative; opacity: 0; transition: opacity 0.5s ease; }
+.strip .frame.is-loaded img { opacity: 1; }
+@media (prefers-reduced-motion: reduce) {
+  .strip .frame::before, .strip .frame img { transition: none; }
+}
 @media (min-width: 900px) and (prefers-reduced-motion: no-preference) {
   .strip .frame img { transform: scale(1.14); }
 }

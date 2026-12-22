@@ -9,7 +9,8 @@ export const INTRO_OPEN = 'kkv:intro-open';
 // Progress follows real loading, but never finishes before MIN_MS and never blocks past MAX_MS.
 const MIN_MS = 2400;
 const MAX_MS = 5000;
-const PRELOAD = ['/img/kishore.webp', '/img/internship_5.webp', '/img/internship_4.webp'];
+// The Fieldwork photos load on their own as the visitor nears them (see Fieldwork.jsx).
+const PRELOAD = ['/img/kishore.webp'];
 
 const lines = [
   [0, '$', 'connect kishore-kv-portfolio.vercel.app:443'],
