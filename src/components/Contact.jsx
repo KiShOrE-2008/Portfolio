@@ -3,6 +3,7 @@ import gsap from 'gsap';
 import { useGSAP } from '@gsap/react';
 import ResumeForm from './ResumeForm.jsx';
 import Terminal from './Terminal.jsx';
+import Visits from './Visits.jsx';
 import { links, socials } from '../data/profile.js';
 import { MOTION_OK } from '../motion.js';
 
@@ -90,6 +91,8 @@ export default function Contact() {
         <ResumeForm />
 
         {terminal && <Terminal onClose={() => setTerminal(false)} />}
+
+        <Visits />
 
         <footer className="footer mono">
           <span>© {new Date().getFullYear()} Kishore K V</span>

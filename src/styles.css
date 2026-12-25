@@ -898,6 +898,9 @@ main > section,
 .contact-links { display: flex; flex-wrap: wrap; gap: 12px 32px; margin-top: 32px; }
 .contact-links a { text-decoration: none; }
 .contact-links a:hover { color: var(--accent-text); }
+.visits { margin-top: 72px; text-transform: none; font-size: 13px; line-height: 1.8; color: color-mix(in srgb, var(--paper) 70%, transparent); }
+.visits strong { color: var(--accent-text); font-weight: 500; }
+.visits + .footer { margin-top: 64px; }
 .footer {
   display: flex;
   flex-wrap: wrap;

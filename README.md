@@ -41,6 +41,12 @@ The form at the end of Contact posts to `api/request-resume.js`, which emails th
 `GMAIL_APP_PASSWORD` (a Google app password, not your normal password) in Vercel's environment
 variables. See `.env.example`. Never commit real values.
 
+## Visit count
+
+`api/visits.js` keeps the total shown above the footer in Upstash Redis. Add Upstash for Redis to
+the project from Vercel's Storage tab (it sets the keys), then redeploy. Each browser counts once a
+day, only on the production site. Without a database the count is simply hidden.
+
 ## Motion
 
 Every scroll animation is behind `prefers-reduced-motion: no-preference`. With reduced motion
