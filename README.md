@@ -46,6 +46,7 @@ variables. See `.env.example`. Never commit real values.
 `api/visits.js` keeps the total shown above the footer in Upstash Redis. Add Upstash for Redis to
 the project from Vercel's Storage tab (it sets the keys), then redeploy. Each browser counts once a
 day, only on the production site. Without a database the count is simply hidden.
+The hero's wave screen shows it too, once it reaches `VISITS_FROM` in `src/components/Scope.jsx`.
 
 ## Motion
 

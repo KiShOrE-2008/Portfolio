@@ -1,6 +1,10 @@
 import { useEffect, useRef } from 'react';
 import { channels } from '../data/profile.js';
 import { THEME_CHANGE } from '../theme.js';
+import { useVisits } from '../visits.js';
+
+// The hero shows the visit count once it reaches this; the footer always shows it.
+const VISITS_FROM = 100;
 
 // Each channel gets its own waveform, roughly what that kind of work "looks like" on a wire.
 // x is 0–1 across the screen, t is seconds. Return roughly -1..1.
@@ -33,6 +37,7 @@ const waves = {
 export default function Scope({ level }) {
   const canvas = useRef(null);
   const clock = useRef(null);
+  const visits = useVisits();
 
   useEffect(() => {
     const cv = canvas.current;
@@ -169,7 +174,10 @@ export default function Scope({ level }) {
         ))}
       </ul>
       <div className="scope-chrome mono" aria-hidden="true">
-        <span>KKV · 5 CH</span>
+        <span>
+          KKV · 5 CH
+          {visits?.total >= VISITS_FROM && ` · ${visits.total.toLocaleString('en-IN')} visits`}
+        </span>
         <span ref={clock}>--:--:-- IST</span>
         <span>Hover a channel</span>
         <span>Trig ▲ scroll</span>

@@ -1,5 +1,5 @@
 // Counts visits in Upstash Redis over its REST API. GET returns the total; POST adds one first.
-// The browser only POSTs once a day (see src/components/Visits.jsx). Nothing about the visitor
+// The browser only POSTs once a day (see src/visits.js). Nothing about the visitor
 // is stored, only the total and the day counting began.
 const HOUR = 60 * 60 * 1000;
 const MAX_PER_HOUR = 30; // Per connection. Generous, because a whole college can share one address.
